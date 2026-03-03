@@ -1,0 +1,12 @@
+venv/
+tiny-imagenet-200/
+tiny-imagenet-200.zip
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+model.h5
+model_weights.weights.h5
+model_weights.hdf5
+*.png
+*.jpg
+*.jpeg

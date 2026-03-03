@@ -1,0 +1,8 @@
+tensorflow
+keras
+matplotlib
+numpy
+scipy
+tqdm
+Pillow
+requests

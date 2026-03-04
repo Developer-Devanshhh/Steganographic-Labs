@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stega Vision | Deep Steganography</title>
+    <meta name="description" content="Hide images within images using Deep Learning.">
+    
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="background-animation"></div>
+    
+    <main class="container">
+        <header class="header">
+            <h1>Stega Vision</h1>
+            <p>Hide the unseen, reveal the truth using AI.</p>
+        </header>
+
+        <div class="glass-card">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="hide">Hide Image</button>
+                <button class="tab-btn" data-tab="reveal">Reveal Image</button>
+            </div>
+
+            <!-- Hide Section -->
+            <section id="hide" class="tab-content active">
+                <div class="upload-grid">
+                    <div class="upload-zone" id="cover-zone">
+                        <label for="cover-input">
+                            <span class="icon">🖼️</span>
+                            <span class="text">Upload Cover Image</span>
+                            <small>Supports PNG, JPG (will be resized to 64x64)</small>
+                        </label>
+                        <input type="file" id="cover-input" accept="image/*" hidden>
+                        <div class="preview-container" id="cover-preview-container">
+                            <img id="cover-preview" src="" alt="Cover Preview" hidden>
+                        </div>
+                    </div>
+
+                    <div class="upload-zone" id="secret-zone">
+                        <label for="secret-input">
+                            <span class="icon">🤫</span>
+                            <span class="text">Upload Secret Image</span>
+                            <small>Supports PNG, JPG (will be resized to 64x64)</small>
+                        </label>
+                        <input type="file" id="secret-input" accept="image/*" hidden>
+                        <div class="preview-container" id="secret-preview-container">
+                            <img id="secret-preview" src="" alt="Secret Preview" hidden>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-container">
+                    <button id="hide-btn" class="primary-btn" disabled>
+                        <span class="btn-text">Hide Secret Image</span>
+                        <div class="loader hidden"></div>
+                    </button>
+                </div>
+
+                <div id="hide-result" class="result-section hidden">
+                    <h3>Generated Stego Image</h3>
+                    <div class="result-preview">
+                        <img id="stego-output" src="" alt="Stego Image">
+                    </div>
+                    <a id="download-stego" class="secondary-btn" download="stego.png">Download Stego Image</a>
+                </div>
+            </section>
+
+            <!-- Reveal Section -->
+            <section id="reveal" class="tab-content">
+                <div class="upload-zone full-width" id="stego-zone">
+                    <label for="stego-input">
+                        <span class="icon">🔍</span>
+                        <span class="text">Upload Stego Image</span>
+                        <small>Supports PNG, JPG</small>
+                    </label>
+                    <input type="file" id="stego-input" accept="image/*" hidden>
+                    <div class="preview-container" id="stego-preview-container">
+                        <img id="stego-preview" src="" alt="Stego Preview" hidden>
+                    </div>
+                </div>
+                
+                <div class="action-container">
+                    <button id="reveal-btn" class="primary-btn" disabled>
+                        <span class="btn-text">Reveal Secret Image</span>
+                        <div class="loader hidden"></div>
+                    </button>
+                </div>
+
+                <div id="reveal-result" class="result-section hidden">
+                    <h3>Revealed Secret Image</h3>
+                    <div class="result-preview">
+                        <img id="secret-output" src="" alt="Revealed Secret Image">
+                    </div>
+                    <a id="download-secret" class="secondary-btn" download="revealed_secret.png">Download Revealed Image</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

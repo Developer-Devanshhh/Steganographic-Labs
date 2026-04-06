@@ -64,7 +64,7 @@ def make_encoder(input_size):
     x5 = Conv2D(5, (5, 5), strides = (1, 1), padding='same', activation='relu', name='conv_hid5_5x5')(x)
     x = concatenate([x3, x4, x5])
     
-    output_Cprime = Conv2D(3, (3, 3), strides = (1, 1), padding='same', activation='relu', name='output_C')(x)
+    output_Cprime = Conv2D(3, (3, 3), strides = (1, 1), padding='same', activation='sigmoid', name='output_C')(x)
     
     return Model(inputs=[input_S, input_C],
                  outputs=output_Cprime,

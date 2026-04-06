@@ -11,7 +11,7 @@ TEST_DIR = os.path.join(DATA_DIR, "test")
 
 IMG_SHAPE = (64, 64)
 
-def load_dataset_small(num_images_per_class_train=10, num_images_test=500):
+def load_dataset_small(num_images_per_class_train=10, num_images_test=300):
     """Loads training and test datasets, from Tiny ImageNet Visual Recogition Challenge.
     """
     X_train = []
@@ -63,10 +63,13 @@ def train(epochs=100, lr=0.001):
     print ("Number of test examples = " + str(X_test.shape[0]))
     print ("X_train shape: " + str(X_train.shape))
     
-    input_S = X_train[0:X_train.shape[0] // 2]
+    perm = np.random.permutation(X_train.shape[0])
+    X_train = X_train[perm]
+
+    input_S = X_train[:X_train.shape[0] // 2]
     input_C = X_train[X_train.shape[0] // 2:]
-    
-    BATCH_SIZE = 32
+        
+    BATCH_SIZE = 8
 
     encoder_model, reveal_model, autoencoder_model = make_model(input_S.shape[1:])
     
@@ -90,13 +93,18 @@ def train(epochs=100, lr=0.001):
             
             batch_S = input_S[idx:min(idx + BATCH_SIZE, m)]
             batch_C = input_C[idx:min(idx + BATCH_SIZE, m)]
+
+            perm = np.random.permutation(len(batch_S))
+            batch_S = batch_S[perm]
+            batch_C = batch_C[perm]
             
-            C_prime = encoder_model.predict([batch_S, batch_C], verbose=0)
-            aeLoss = autoencoder_model.train_on_batch(x=[batch_S, batch_C],
-                                                      y=np.concatenate((batch_S, batch_C),axis=3))
-            
+            aeLoss = autoencoder_model.train_on_batch(
+                x=[batch_S, batch_C],
+                y=np.concatenate((batch_S, batch_C), axis=3)
+            )
             ae_loss.append(aeLoss)
 
+            C_prime = encoder_model([batch_S, batch_C], training=False)
             revLoss = reveal_model.train_on_batch(x=C_prime, y=batch_S)
             rev_loss.append(revLoss)
             
@@ -105,6 +113,10 @@ def train(epochs=100, lr=0.001):
             
 
         lr = lr_schedule(epoch + 1)
+
+        autoencoder_model.optimizer.learning_rate.assign(lr)
+        reveal_model.optimizer.learning_rate.assign(lr)
+
         mean_ae_loss = np.mean(ae_loss)
         loss_history.append(mean_ae_loss)
 
@@ -114,4 +126,4 @@ def train(epochs=100, lr=0.001):
     return loss_history, autoencoder_model
 
 if __name__ == "__main__":
-    train(epochs=1)
+    train(epochs=20)

@@ -126,4 +126,4 @@ def train(epochs=100, lr=0.001):
     return loss_history, autoencoder_model
 
 if __name__ == "__main__":
-    train(epochs=20)
+    train(epochs=450)

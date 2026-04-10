@@ -2,12 +2,12 @@ from keras.layers import Input, Conv2D, concatenate, GaussianNoise
 from keras.models import Model
 import tensorflow as tf
 
-beta = 1.0
+beta = 7.0
     
 # Loss for reveal network
 def rev_loss(s_true, s_pred):
     # Loss for reveal network is: beta * |S-S'|
-    return beta * tf.reduce_sum(tf.square(s_true - s_pred))
+    return beta * tf.reduce_mean(tf.square(s_true - s_pred))
 
 # Loss for the full model, used for preparation and hidding networks
 def full_loss(y_true, y_pred):
@@ -16,7 +16,7 @@ def full_loss(y_true, y_pred):
     s_pred, c_pred = y_pred[...,0:3], y_pred[...,3:6]
     
     s_loss = rev_loss(s_true, s_pred)
-    c_loss = tf.reduce_sum(tf.square(c_true - c_pred))
+    c_loss = tf.reduce_mean(tf.square(c_true - c_pred))
     
     return s_loss + c_loss
 
@@ -104,7 +104,7 @@ def make_decoder(input_size, fixed=False):
     x5 = Conv2D(5, (5, 5), strides = (1, 1), padding='same', activation='relu', name='conv_rev5_5x5')(x)
     x = concatenate([x3, x4, x5])
     
-    output_Sprime = Conv2D(3, (3, 3), strides = (1, 1), padding='same', activation='tanh', name='output_S')(x)
+    output_Sprime = Conv2D(3, (3, 3), strides = (1, 1), padding='same', activation='sigmoid', name='output_S')(x)
     
     if not fixed:
         return Model(inputs=reveal_input,

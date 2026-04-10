@@ -1,4 +1,6 @@
 venv/
+venv_wsl/
+venv_tf/
 tiny-imagenet-200/
 tiny-imagenet-200.zip
 __pycache__/

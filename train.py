@@ -1,9 +1,8 @@
 import os
 import numpy as np
-from keras.preprocessing import image
+from tensorflow.keras.preprocessing import image
 from tqdm import tqdm
 from model import make_model
-import keras.backend as K
 
 DATA_DIR = "./tiny-imagenet-200"
 TRAIN_DIR = os.path.join(DATA_DIR, "train")

@@ -1,5 +1,5 @@
-from keras.layers import Input, Conv2D, concatenate, GaussianNoise
-from keras.models import Model
+from tensorflow.keras.layers import Input, Conv2D, concatenate, GaussianNoise
+from tensorflow.keras.models import Model
 import tensorflow as tf
 
 beta = 7.0

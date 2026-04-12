@@ -122,12 +122,18 @@ def make_model(input_size):
     
     encoder = make_encoder(input_size)
     
-    decoder = make_decoder(input_size)
+    # Standalone decoder — this one will be trained separately and must stay trainable.
+    decoder = make_decoder(input_size, fixed=False)
     decoder.compile(optimizer='adam', loss=rev_loss)
-    decoder.trainable = False
+    
+    # Separate frozen decoder for use inside the autoencoder graph.
+    # This prevents autoencoder training from updating decoder weights,
+    # while the standalone decoder above remains fully trainable.
+    decoder_fixed = make_decoder(input_size, fixed=True)
+    decoder_fixed.trainable = False
     
     output_Cprime = encoder([input_S, input_C])
-    output_Sprime = decoder(output_Cprime)
+    output_Sprime = decoder_fixed(output_Cprime)
 
     autoencoder = Model(inputs=[input_S, input_C],
                         outputs=concatenate([output_Sprime, output_Cprime]))

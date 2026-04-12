@@ -14,14 +14,21 @@ IMG_SHAPE = (None, None, 3)
 print("Loading model architecture...")
 encoder, decoder, autoenc = make_model(IMG_SHAPE)
 
-WEIGHTS_PATH = 'model_weights.weights.h5'
-if os.path.exists(WEIGHTS_PATH):
-    # Dummy prediction to initialize graph
-    print("Loading model weights...")
-    autoenc.load_weights(WEIGHTS_PATH)
-    print("Loaded model weights successfully.")
+ENCODER_WEIGHTS = 'encoder_weights.weights.h5'
+DECODER_WEIGHTS = 'decoder_weights.weights.h5'
+LEGACY_WEIGHTS = 'model_weights.weights.h5'
+
+if os.path.exists(ENCODER_WEIGHTS) and os.path.exists(DECODER_WEIGHTS):
+    print("Loading encoder and decoder weights separately...")
+    encoder.load_weights(ENCODER_WEIGHTS)
+    decoder.load_weights(DECODER_WEIGHTS)
+    print("Loaded encoder + decoder weights successfully.")
+elif os.path.exists(LEGACY_WEIGHTS):
+    print(f"Warning: Using legacy autoencoder weights ({LEGACY_WEIGHTS}).")
+    print("  Decoder weights may be stale. Retrain with updated train.py.")
+    autoenc.load_weights(LEGACY_WEIGHTS)
 else:
-    print(f"Warning: {WEIGHTS_PATH} not found. Model will output random noise.")
+    print("Warning: No weight files found. Model will output random noise.")
 
 
 @app.route('/')

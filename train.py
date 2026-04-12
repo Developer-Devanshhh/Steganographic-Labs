@@ -1,4 +1,5 @@
 import os
+from PIL import Image
 import numpy as np
 from tensorflow.keras.preprocessing import image
 from tqdm import tqdm
@@ -119,8 +120,39 @@ def train(epochs=100, lr=0.001):
         mean_ae_loss = np.mean(ae_loss)
         loss_history.append(mean_ae_loss)
 
+    # Save weights: encoder and decoder SEPARATELY.
+    # This is critical because the decoder is trained independently
+    # (reveal_model.train_on_batch), so the autoencoder's copy of the
+    # decoder weights is stale/frozen.
+    encoder_model.save_weights('./encoder_weights.weights.h5')
+    reveal_model.save_weights('./decoder_weights.weights.h5')
+    print("Saved encoder_weights.weights.h5 and decoder_weights.weights.h5")
+
+    # Also save autoencoder for backward compat (note: decoder weights here are stale)
     autoencoder_model.save_weights('./model_weights.weights.h5')
     autoencoder_model.save("model.h5")
+
+    # --- Quick end-of-training validation ---
+    print("\n--- Validation ---")
+    secret_test = np.zeros((1, 64, 64, 3), dtype=np.float32)
+    secret_test[..., 0] = 1.0  # Pure red
+    cover_test = np.zeros((1, 64, 64, 3), dtype=np.float32)
+    cover_test[..., 2] = 1.0  # Pure blue
+
+    stego = encoder_model.predict([secret_test, cover_test])
+    revealed = reveal_model.predict(stego)
+
+    print(f"  Stego channels:    R={stego[...,0].mean():.4f} G={stego[...,1].mean():.4f} B={stego[...,2].mean():.4f}")
+    print(f"  Revealed channels: R={revealed[...,0].mean():.4f} G={revealed[...,1].mean():.4f} B={revealed[...,2].mean():.4f}")
+    print(f"  Expected:          R~1.0   G~0.0   B~0.0")
+    print(f"  Revealed range:    [{revealed.min():.4f}, {revealed.max():.4f}]")
+
+    # Save test images
+    for name, arr in [("val_stego.png", stego), ("val_revealed.png", revealed)]:
+        img = Image.fromarray((np.clip(arr[0], 0, 1) * 255).astype(np.uint8))
+        img.save(name)
+        print(f"  Saved {name}")
+
     print("Training finished.")
     return loss_history, autoencoder_model
 
